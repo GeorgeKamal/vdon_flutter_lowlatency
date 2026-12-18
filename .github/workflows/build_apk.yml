@@ -1,9 +1,16 @@
-name: Build Flutter Release APK
+name: Build and Release Flutter APK
 
 on:
-  push:
-    branches: [ main ]
-  workflow_dispatch: # Allows manual runs from the GitHub Actions tab
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -19,6 +26,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -30,9 +40,13 @@ jobs:
 
       - name: Build Release APK
         run: flutter build apk --release
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.workers.max=2"
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.tag }}
+          files: build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true
