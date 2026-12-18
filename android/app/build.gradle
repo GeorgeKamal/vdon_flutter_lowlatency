@@ -98,6 +98,10 @@ android {
     }
 
     namespace 'com.cloudwebrtc.vdon_flutter'
+
+    buildFeatures {
+        buildConfig true
+    }
 }
 
 
