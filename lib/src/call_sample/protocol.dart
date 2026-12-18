@@ -23,6 +23,7 @@ Uri viewerLink(
 }) {
   return Uri.https('vdo.ninja', '/', {
     'view': cleanId(id),
+    'lowlatency': '',
     if (room.isNotEmpty) ...{'solo': '', 'room': cleanId(room)},
     if (!passwordEnabled(password))
       'p': '0'
